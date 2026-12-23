@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="로또 6/45 역대 당첨번호 출현 빈도 통계. 본 번호와 보너스 번호를 분리해 분석합니다.">
+<title>로또 6/45 역대 최다 출현 번호 통계</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--ink:#172033;--muted:#697386;--line:#e7ebf2;--accent:#315efb;--gold:#f3b21b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif}
+.wrap{max-width:1000px;margin:auto;padding:28px 18px 56px}.hero{padding:30px 28px;border-radius:22px;background:linear-gradient(135deg,#172b65,#315efb);color:white}
+.eyebrow{font-size:12px;letter-spacing:.12em;opacity:.8;font-weight:700}.hero h1{font-size:clamp(25px,5vw,38px);margin:10px 0}.hero p{margin:0;color:#e2e9ff;line-height:1.65}
+.meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.pill{border:1px solid #ffffff50;border-radius:99px;padding:7px 12px;font-size:12px;color:#f2f5ff}
+section{margin-top:22px}.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:0 2px 12px}.section-head h2{font-size:19px;margin:0}.hint{font-size:12px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 5px 20px #17203308}
+.feature-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}.ball-wrap{text-align:center}.ball{width:min(100%,104px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;margin:auto;font-size:30px;font-weight:800;color:#fff;box-shadow:inset 0 -5px 0 #00000013}
+.ball small{display:block;font-size:10px;font-weight:600;opacity:.9}.yellow{background:linear-gradient(145deg,#ffce4c,#e79c08)}.blue{background:linear-gradient(145deg,#78b8ff,#3678db)}.red{background:linear-gradient(145deg,#ff8c80,#e14d45)}.gray{background:linear-gradient(145deg,#b7c0ce,#778397)}.green{background:linear-gradient(145deg,#8bd9a1,#35a76a)}
+.count{font-size:13px;color:var(--muted);margin-top:8px}.bonus-row{display:flex;align-items:center;gap:14px;margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}.bonus-row .ball{width:58px;font-size:22px;flex:0 0 58px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}.rank-list{display:grid;gap:10px}.rank{display:grid;grid-template-columns:34px 44px 1fr 55px;align-items:center;gap:10px}.rank-num{font-size:12px;color:var(--muted);font-weight:700}.rank .ball{width:38px;font-size:16px}.bar-bg{height:9px;background:#edf0f5;border-radius:99px;overflow:hidden}.bar{height:100%;background:linear-gradient(90deg,#7697ff,#315efb);border-radius:99px}.rank strong{font-variant-numeric:tabular-nums;text-align:right;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:11px 8px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-weight:600}.num-tag{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;color:white;font-weight:700}
+.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}select,button{font:inherit;border-radius:10px;padding:9px 12px;border:1px solid var(--line);background:#fff;color:var(--ink)}button{background:var(--accent);color:#fff;border-color:var(--accent);cursor:pointer}
+.status{font-size:12px;color:var(--muted);line-height:1.6}.error{color:#b42318}.footer{margin-top:25px;text-align:center;color:var(--muted);font-size:12px;line-height:1.8}
+@media(max-width:700px){.feature-grid{grid-template-columns:repeat(3,1fr);row-gap:18px}.two{grid-template-columns:1fr}.hero{padding:24px 20px}.card{padding:16px}.section-head{align-items:start;flex-direction:column}.rank{grid-template-columns:28px 40px 1fr 48px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+ <div class="eyebrow">LOTTO 6/45 · HISTORICAL FREQUENCY</div>
+ <h1>역대 최다 출현 번호</h1>
+ <p>1회부터 최신 회차까지의 당첨 결과를 집계합니다.<br>당첨번호 6개와 보너스 번호는 서로 분리해 계산합니다.</p>
+ <div class="meta"><span class="pill" id="roundLabel">데이터 불러오는 중</span><span class="pill" id="updatedLabel">갱신일 확인 중</span></div>
+</header>
+
+<section>
+ <div class="section-head"><h2>본 번호 최다 출현 TOP 6</h2><span class="hint">각 회차의 당첨번호 6개만 집계</span></div>
+ <div class="card">
+  <div class="feature-grid" id="topSix"><p class="status">통계를 불러오고 있습니다.</p></div>
+  <div class="bonus-row"><div class="ball green" id="bonusBall">?</div><div><strong>보너스 번호 최다 출현</strong><div class="count" id="bonusCount">집계 중</div></div></div>
+ </div>
+</section>
+
+<section class="two">
+ <div>
+  <div class="section-head"><h2>본 번호 출현 TOP 10</h2><span class="hint">출현 횟수 순</span></div>
+  <div class="card"><div class="rank-list" id="mainRanks"></div></div>
+ </div>
+ <div>
+  <div class="section-head"><h2>보너스 번호 출현 TOP 10</h2><span class="hint">보너스 번호만 집계</span></div>
+  <div class="card"><div class="rank-list" id="bonusRanks"></div></div>
+ </div>
+</section>
+
+<section>
+ <div class="section-head"><h2>번호별 전체 출현 통계</h2><div class="controls"><label class="hint" for="sortMode">정렬</label><select id="sortMode"><option value="count">출현 횟수 많은 순</option><option value="number">번호 오름차순</option></select></div></div>
+ <div class="card">
+  <table><thead><tr><th>순위</th><th>번호</th><th>본 번호</th><th>보너스</th><th>합계</th></tr></thead><tbody id="allRows"></tbody></table>
+  <p class="status" id="dataStatus">데이터를 불러오는 중입니다.</p>
+ </div>
+</section>
+<div class="footer">
+ <p>본 통계는 과거 추첨 결과의 빈도 집계이며 미래 당첨을 예측하거나 당첨 확률을 높이지 않습니다.<br>
+ 모든 회차의 추첨은 독립적으로 이루어지며 모든 번호 조합의 당첨 확률은 동일합니다.</p>
+ <p>데이터 출처: 동행복권 공개 당첨결과 · <a href="https://www.dhlottery.co.kr/" target="_blank" rel="noopener">동행복권 공식 홈페이지</a></p>
+ <p><button id="refreshBtn" type="button">데이터 다시 불러오기</button></p>
+</div>
+</div>
+<script>
+const DATA_URL = "./data/draws.csv";
+const colorClass = n => n<=10?"yellow":n<=20?"blue":n<=30?"red":n<=40?"gray":"green";
+const fmt = n => Number(n).toLocaleString("ko-KR");
+function parseCSV(text){
+ const lines=text.trim().split(/\r?\n/); if(lines.length<2) throw new Error("당첨 데이터가 비어 있습니다.");
+ const header=lines.shift().split(",");
+ const idx=k=>header.indexOf(k);
+ return lines.map(line=>{const a=line.split(",");return {draw:+a[idx("draw_no")],nums:[1,2,3,4,5,6].map(i=>+a[idx("n"+i)]),bonus:+a[idx("bonus")]};})
+ .filter(r=>r.draw>0&&r.nums.length===6&&r.nums.every(n=>n>=1&&n<=45)&&r.bonus>=1&&r.bonus<=45);
+}
+function counts(rows){
+ const main=Array(46).fill(0),bonus=Array(46).fill(0);
+ rows.forEach(r=>{r.nums.forEach(n=>main[n]++);bonus[r.bonus]++;});
+ const order=a=>Array.from({length:45},(_,i)=>i+1).sort((x,y)=>a[y]-a[x]||x-y);
+ return {main,bonus,mainOrder:order(main),bonusOrder:order(bonus)};
+}
+function ball(n,small=""){return `<div class="ball-wrap"><div class="ball ${colorClass(n)}">${n}</div>${small?`<div class="count">${small}</div>`:""}</div>`}
+function render(rows){
+ const c=counts(rows), latest=Math.max(...rows.map(r=>r.draw));
+ document.getElementById("roundLabel").textContent=`총 ${fmt(rows.length)}회 · 최신 ${fmt(latest)}회`;
+ document.getElementById("updatedLabel").textContent=`화면 조회 ${new Date().toLocaleString("ko-KR")}`;
+ document.getElementById("topSix").innerHTML=c.mainOrder.slice(0,6).map((n,i)=>ball(n,`${i+1}위 · ${fmt(c.main[n])}회`)).join("");
+ const bn=c.bonusOrder[0];document.getElementById("bonusBall").textContent=bn;
+ document.getElementById("bonusCount").textContent=`${fmt(c.bonus[bn])}회 출현`;
+ const rankHTML=(order,arr)=>order.slice(0,10).map((n,i)=>`<div class="rank"><span class="rank-num">${i+1}위</span><div class="ball ${colorClass(n)}">${n}</div><div class="bar-bg"><div class="bar" style="width:${Math.max(2,arr[n]/arr[order[0]]*100)}%"></div></div><strong>${fmt(arr[n])}회</strong></div>`).join("");
+ document.getElementById("mainRanks").innerHTML=rankHTML(c.mainOrder,c.main);
+ document.getElementById("bonusRanks").innerHTML=rankHTML(c.bonusOrder,c.bonus);
+ const mode=document.getElementById("sortMode").value;
+ const nums=Array.from({length:45},(_,i)=>i+1).sort((a,b)=>mode==="number"?a-b:c.main[b]-c.main[a]||a-b);
+ document.getElementById("allRows").innerHTML=nums.map((n,i)=>`<tr><td>${mode==="number"?"-":i+1}</td><td><span class="num-tag ${colorClass(n)}">${n}</span></td><td>${fmt(c.main[n])}</td><td>${fmt(c.bonus[n])}</td><td><strong>${fmt(c.main[n]+c.bonus[n])}</strong></td></tr>`).join("");
+ document.getElementById("dataStatus").textContent=`집계 범위: 1회 ~ ${latest}회 · 본 번호 ${fmt(rows.length*6)}건 · 보너스 번호 ${fmt(rows.length)}건`;
+}
+async function load(){
+ const status=document.getElementById("dataStatus");status.textContent="최신 데이터 확인 중…";
+ try{
+  const res=await fetch(DATA_URL+"?v="+Date.now(),{cache:"no-store"});
+  if(!res.ok) throw new Error("데이터 파일을 불러오지 못했습니다.");
+  const rows=parseCSV(await res.text());if(!rows.length)throw new Error("유효한 당첨 데이터가 없습니다.");
+  render(rows);
+ }catch(e){status.innerHTML=`<span class="error">${e.message} GitHub 저장소의 data/draws.csv와 Pages 배포 상태를 확인해 주세요.</span>`;document.getElementById("topSix").innerHTML="";document.getElementById("roundLabel").textContent="데이터 조회 실패";}
+}
+document.getElementById("sortMode").addEventListener("change",load);
+document.getElementById("refreshBtn").addEventListener("click",load);
+load();
+</script>
+</body></html>
